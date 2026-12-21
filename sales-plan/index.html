@@ -2789,7 +2789,7 @@ function importRowsFromText(text) {
     var y = ci.year >= 0 ? parseInt(cellOf(r, ci.year), 10) : ui.year;
     if (!y || isNaN(y)) y = ui.year;
     var m = parseInt(cellOf(r, ci.month), 10);
-    if (isNaN(m) || m < 1 || m > 12) { skipped++; continue; }
+    if (scope !== 'annual' && (isNaN(m) || m < 1 || m > 12)) { skipped++; continue; }
     var memo = ci.memo >= 0 ? cellOf(r, ci.memo) : '';
     var tgt = { subsidy: ci.ts >= 0 ? numFromCell(cellOf(r, ci.ts)) : 0, life: ci.tl >= 0 ? numFromCell(cellOf(r, ci.tl)) : 0, nonlife: ci.tn >= 0 ? numFromCell(cellOf(r, ci.tn)) : 0 };
     var act = { subsidy: ci.as >= 0 ? numFromCell(cellOf(r, ci.as)) : 0, life: ci.al >= 0 ? numFromCell(cellOf(r, ci.al)) : 0, nonlife: ci.an >= 0 ? numFromCell(cellOf(r, ci.an)) : 0 };
