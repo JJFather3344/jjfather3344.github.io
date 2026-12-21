@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f36b8">
-<title>영업팀 영업 계획표 v2 | Sales Plan</title>
+<title>영업팀 영업 계획표 v3 | Sales Plan</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8A%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -20,6 +20,7 @@ window.addEventListener('unhandledrejection', function (e) { window.__errors.pus
   --brand:#3355f5; --brand-2:#2338c9; --brand-soft:#eef1ff;
   --pos:#0b8f63; --pos-soft:#e7f7f0; --neg:#e5484d; --neg-soft:#fdeeee;
   --amber:#d97706; --amber-soft:#fff4e5;
+  --inp-bg:#FEF9C3; --inp-bg-focus:#FEF08A; --inp-border:#FDE047; --inp-focus-border:#EAB308;
   --d-sub:#1d4ed8; --d-life:#0f766e; --d-non:#b45309; --d-tot:#334155;
   --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.14);
 }
@@ -149,8 +150,8 @@ body.modal-open{overflow:hidden}
 .mode-label{font-size:12px;font-weight:700;color:var(--muted)}
 .annual-memo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .annual-memo-row label{font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
-.memo-long{flex:1;min-width:220px;border:1.5px solid var(--line-strong);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;background:var(--surface);outline:0}
-.memo-long:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(51,85,245,.14)}
+.memo-long{flex:1;min-width:220px;border:1.5px solid var(--inp-border);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;background:var(--inp-bg);outline:0}
+.memo-long:focus{background:var(--inp-bg-focus);border-color:var(--inp-focus-border);box-shadow:0 0 0 3px rgba(234,179,8,.25)}
 .sheet-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff;-webkit-overflow-scrolling:touch}
 .sheet-note{margin:0;font-size:11.5px;color:var(--muted);line-height:1.55}
 .sheet-note b{color:var(--ink-2)}
@@ -175,6 +176,8 @@ table.sheet thead .grp small{font-weight:600;font-size:10px;opacity:.8;margin-le
 .sub-row th.d-life{color:var(--d-life)}
 .sub-row th.d-nonlife{color:var(--d-non)}
 .sub-row th.d-total{color:var(--d-tot)}
+.sub-row th.d-cum,.sub-row th.d-rem{color:#334155}
+.grp.cum{background:#eef2f7;color:#334155}
 .row-head{font-size:12px;font-weight:800;text-align:center;color:var(--ink-2);line-height:1.2}
 .row-head small{display:block;font-size:10px;font-weight:600;color:var(--muted-2);margin-top:1px}
 .row-head .dnum{display:block;font-size:12.5px;font-weight:800}
@@ -187,11 +190,17 @@ td.cell.inp{padding:0}
 .cell-input{width:100%;height:100%;min-height:36px;border:0;outline:0;background:transparent;padding:6px 8px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;border-radius:0;display:block}
 .cell-input.num{text-align:right}
 .cell-input.memo{font-weight:500;text-align:left}
-.cell-input::placeholder{color:#b6c0d1;font-weight:500}
-.cell-input:focus{background:#edf2ff;box-shadow:inset 0 0 0 2px var(--brand);position:relative;z-index:2}
-td.cell.actual-in{background:#f2fcf8}
-td.cell.actual-in:focus-within{background:#e3f8ef}
-td.cell.out{padding:4px 8px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2);font-weight:600}
+.cell-input::placeholder{color:#a8a26a;font-weight:500}
+.cell-input:focus{background:transparent;box-shadow:none;position:relative;z-index:2}
+.cell-input.memo-long{background:var(--inp-bg);border:1.5px solid var(--inp-border);border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600;height:auto;min-height:0}
+.cell-input.memo-long:focus{background:var(--inp-bg-focus);border-color:var(--inp-focus-border);box-shadow:0 0 0 3px rgba(234,179,8,.25)}
+td.cell.inp, td.cell.actual-in{background:var(--inp-bg)}
+td.cell.inp:focus-within, td.cell.actual-in:focus-within{background:var(--inp-bg-focus);box-shadow:inset 0 0 0 2px var(--inp-focus-border);position:relative;z-index:2}
+td.cell.out{padding:4px 8px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2);font-weight:600;background:#fff}
+td.cell.out.cum, td.cell.out.rem{background:#f8fafc;font-weight:700;color:var(--ink-2)}
+td.cell.out.rem.pos{color:var(--pos)}
+td.cell.out.rem.neg{color:var(--neg)}
+td.cell.out.cum{color:#1e3aa8}
 td.cell.out.tot{font-weight:800;color:var(--ink)}
 td.cell.out.sum{background:#f8fafc}
 td.cell.out.pos{color:var(--pos)}
@@ -212,7 +221,9 @@ td.cell.sched-cell{text-align:center;padding:0}
 tr.total-row th,tr.total-row td{background:#eef3ff;font-weight:800}
 tr.total-row td.cell.out{background:#eef3ff}
 tr.total-row td.cell.out.sum{background:#eef3ff}
-tr.total-row td.cell.inp{background:#e8efff}
+tr.total-row td.cell.inp, tr.total-row td.cell.inp.actual-in{background:var(--inp-bg)}
+tr.total-row td.cell.inp:focus-within{background:var(--inp-bg-focus)}
+tr.total-row td.cell.out.cum, tr.total-row td.cell.out.rem{background:#eef3ff}
 tr.total-row .sticky-col{background:#e3eaff}
 tr.ref-row th,tr.ref-row td{background:#fafbfd;color:var(--muted);font-weight:600}
 tr.ref-row td.cell.out{background:#fafbfd;color:var(--muted)}
@@ -226,7 +237,7 @@ tr.subtotal-row .sticky-col{background:#f1f4fa}
 .link-btn:hover{background:var(--brand-soft)}
 tr.d-row.is-current th,tr.d-row.is-current td{background:#f4f7ff}
 tr.d-row.is-current .sticky-col{background:#e8eeff}
-tr.d-row.is-current td.cell.inp{background:#f4f7ff}
+tr.d-row.is-current td.cell.inp{background:var(--inp-bg)}
 
 /* compare table cells */
 .compare-table .cmp-row{cursor:pointer}
@@ -262,16 +273,16 @@ tr.d-row.is-current td.cell.inp{background:#f4f7ff}
 .mpc-field label.d-subsidy{color:var(--d-sub)}
 .mpc-field label.d-life{color:var(--d-life)}
 .mpc-field label.d-nonlife{color:var(--d-non)}
-.money-wrap{position:relative;display:flex;align-items:center;background:var(--surface);border:1.5px solid var(--line-strong);border-radius:11px;transition:.15s;min-width:0}
-.money-wrap:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(51,85,245,.14)}
+.money-wrap{position:relative;display:flex;align-items:center;background:var(--inp-bg);border:1.5px solid var(--inp-border);border-radius:11px;transition:.15s;min-width:0}
+.money-wrap:focus-within{background:var(--inp-bg-focus);border-color:var(--inp-focus-border);box-shadow:0 0 0 3px rgba(234,179,8,.25)}
 .money-wrap input{border:0;outline:0;background:transparent;width:100%;padding:10px 30px 10px 11px;font-size:15.5px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;border-radius:11px;min-width:0}
 .money-wrap span{position:absolute;right:10px;font-size:12px;font-weight:700;color:var(--muted);pointer-events:none}
 .money-wrap.sm input{padding:8px 28px 8px 10px;font-size:14px}
 .mpc-sum{display:flex;flex-direction:column;justify-content:center;gap:2px;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:11px;padding:8px 12px;min-width:0}
 .mpc-sum small{font-size:10.5px;font-weight:700;color:var(--muted)}
 .mpc-sum b{font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-textarea{width:100%;border:1.5px solid var(--line-strong);border-radius:11px;padding:10px 12px;font-size:13.5px;line-height:1.5;resize:vertical;background:var(--surface);outline:0;min-height:44px;transition:.15s}
-textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(51,85,245,.14)}
+textarea{width:100%;border:1.5px solid var(--inp-border);border-radius:11px;padding:10px 12px;font-size:13.5px;line-height:1.5;resize:vertical;background:var(--inp-bg);outline:0;min-height:44px;transition:.15s}
+textarea:focus{background:var(--inp-bg-focus);border-color:var(--inp-focus-border);box-shadow:0 0 0 3px rgba(234,179,8,.25)}
 .daychips{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
 .daychip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer;transition:.12s}
 .daychip:hover{border-color:var(--brand);background:#f6f8ff}
@@ -492,6 +503,24 @@ textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(51,85,245,.14
 .toast{background:#0f172a;color:#fff;font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:.25s;text-align:center}
 .toast.show{opacity:1;transform:none}
 
+/* ── v3: yellow input guide · reference avg bar ── */
+.input-guide{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fffbeb;border:1px solid #fde68a;color:#854d0e;border-radius:12px;padding:9px 13px;font-size:12.5px;font-weight:700;line-height:1.45}
+.input-guide .sw{width:15px;height:15px;border-radius:5px;background:var(--inp-bg);border:1.5px solid var(--inp-border);display:inline-block;flex:none;vertical-align:-2px}
+.input-guide .sw.auto{background:#fff;border-color:var(--line-strong);margin-left:8px}
+.input-guide .g-soft{font-weight:600;color:#a16207;white-space:nowrap}
+.avg-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#f8fafc;border:1px dashed var(--line-strong);border-radius:14px;padding:9px 13px}
+.avg-title{font-size:12px;font-weight:800;color:var(--ink-2);margin-right:2px;white-space:nowrap}
+.avg-badge{display:inline-flex;align-items:baseline;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.avg-badge small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.avg-badge b{font-size:12.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.avg-badge em{font-style:normal;font-size:10px;color:var(--muted-2);font-weight:600}
+.avg-badge.dom-subsidy b{color:var(--d-sub)}
+.avg-badge.dom-life b{color:var(--d-life)}
+.avg-badge.dom-nonlife b{color:var(--d-non)}
+.wk-range{display:block;font-size:9.5px;font-weight:700;color:var(--muted-2);line-height:1.15;margin-top:1px;white-space:nowrap}
+.sched-form .field > input, .sched-form .field > select{background:var(--inp-bg);border-color:var(--inp-border)}
+.sched-form .field > input:focus, .sched-form .field > select:focus{background:var(--inp-bg-focus);border-color:var(--inp-focus-border);box-shadow:0 0 0 3px rgba(234,179,8,.25)}
+
 /* ── Responsive ── */
 @media (max-width:1100px){
   .dcards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -542,6 +571,7 @@ var DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
 var PALETTE = ['#3355f5', '#0b8f63', '#b45309', '#7c3aed', '#0e7490', '#be123c', '#4d7c0f', '#c2410c'];
 var PIN_IDS = ['regPin', 'regPin2', 'curAdminPin', 'newAdminPin', 'newAdminPin2', 'addPersonPin', 'curMyPin', 'newMyPin', 'newMyPin2'];
 var LOGO_SVG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 19v-8"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>';
+var GUIDE_HTML = '<div class="input-guide"><span class="sw"></span><span>💡 <b>연한 노란색 칸</b>에 입력하세요. 나머지 칸(합계·누적·달성률·남은 금액)은 자동 계산됩니다.</span><span class="g-soft"><span class="sw auto"></span> 흰색·회색 칸 = 자동 계산</span></div>';
 
 var SQL_SCRIPT = [
 '-- 영업팀 영업 계획표 v2 : Supabase 설정 스크립트',
@@ -732,12 +762,38 @@ function numFromCell(s) {
    Dates & keys
    ═══════════════════════════════════════════ */
 function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
-function weekCount(y, m) { return Math.ceil(daysInMonth(y, m) / 7); }
+function mdLabel(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+/* 실제 달력 주차: 월요일 시작 ~ 일요일 끝. 달에 걸친 주는 그 달의 날짜만 집계(s~e). */
+function monthWeeks(y, m) {
+  var first = new Date(y, m - 1, 1);
+  var offset = (first.getDay() + 6) % 7; // 월=0 … 일=6
+  var mon = new Date(y, m - 1, 1 - offset);
+  var lastDay = daysInMonth(y, m);
+  var out = [];
+  var idx = 0;
+  while (mon.getTime() <= new Date(y, m - 1, lastDay).getTime()) {
+    var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    var startIn = mon.getFullYear() === y && mon.getMonth() === m - 1;
+    var endIn = sun.getFullYear() === y && sun.getMonth() === m - 1;
+    var s = startIn ? mon.getDate() : 1;
+    var e = endIn ? sun.getDate() : lastDay;
+    if (s <= e) {
+      idx++;
+      out.push({
+        w: idx, s: s, e: e, mon: mon, sun: sun,
+        startOutside: !startIn, endOutside: !endIn,
+        label: mdLabel(mon) + ' ~ ' + mdLabel(sun),
+        spanNote: (!startIn || !endIn) ? (m + '/' + s + '~' + m + '/' + e + ' 집계') : ''
+      });
+    }
+    mon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 7);
+  }
+  return out;
+}
+function weekCount(y, m) { return monthWeeks(y, m).length; }
 function weekRange(y, m, w) {
-  var days = daysInMonth(y, m);
-  var s = (w - 1) * 7 + 1;
-  var e = Math.min(days, w * 7);
-  return { s: s, e: e, label: m + '/' + pad2(s) + '~' + m + '/' + pad2(e) };
+  var arr = monthWeeks(y, m);
+  return arr[w - 1] || arr[arr.length - 1] || { w: w, s: 1, e: daysInMonth(y, m), label: m + '/01 ~ ' + m + '/' + pad2(daysInMonth(y, m)), spanNote: '' };
 }
 function dowKO(y, m, d) { return DOW_KO[new Date(y, m - 1, d).getDay()]; }
 function dowCls(y, m, d) { var w = new Date(y, m - 1, d).getDay(); return w === 0 ? 'sun' : (w === 6 ? 'sat' : ''); }
@@ -1514,7 +1570,7 @@ function renderApp() {
       '<div class="topbar-in">' +
         '<div class="brand">' +
           '<span class="logo" aria-hidden="true">' + LOGO_SVG + '</span>' +
-          '<div class="brand-txt"><strong>영업팀 영업 계획표</strong><span>SALES PLAN · v2 EXCEL</span></div>' +
+          '<div class="brand-txt"><strong>영업팀 영업 계획표</strong><span>SALES PLAN · v3 EXCEL</span></div>' +
           '<span class="role-badge ' + (isAdmin ? 'admin' : 'person') + '">' + (isAdmin ? '👑 대표님' : '🙋 영업자 · ' + esc(me ? me.name : '')) + '</span>' +
         '</div>' +
         '<div class="top-actions">' +
@@ -1684,6 +1740,20 @@ function monthActualDom(pid, y, m) {
   }
   return a;
 }
+function monthActualUpToDay(pid, y, m, day) {
+  var a = zeroDom(); var nm = Math.min(daysInMonth(y, m), Math.max(0, day));
+  for (var d = 1; d <= nm; d++) {
+    var e = state.entries[kDay(pid, y, m, d)];
+    if (e) a = addDom(a, e.actual);
+  }
+  return a;
+}
+function yearActualUpToMonth(pid, y, m) {
+  var a = zeroDom();
+  var mm = Math.max(1, Math.min(12, m));
+  for (var i = 1; i <= mm; i++) a = addDom(a, monthActualDom(pid, y, i));
+  return a;
+}
 function yearMonthlyTargetSum(pid, y) {
   var t = zeroDom();
   for (var m = 1; m <= 12; m++) t = addDom(t, monthTargetDom(pid, y, m));
@@ -1703,24 +1773,46 @@ function annualTargetDom(pid, y) {
 }
 function statsFor(pid, sc, y, m, d, w) {
   var t = zeroDom(), a = zeroDom();
+  var cum = 0, remBase = 0;
   if (sc === 'day') {
     var e = state.entries[kDay(pid, y, m, d)];
     if (e) { t = domOf(e.target); a = domOf(e.actual); }
+    cum = a.subsidy + a.life + a.nonlife; remBase = t.subsidy + t.life + t.nonlife;
   } else if (sc === 'week') {
     var r = weekRange(y, m, w);
     for (var dd = r.s; dd <= r.e; dd++) {
       var ew = state.entries[kDay(pid, y, m, dd)];
       if (ew) { t = addDom(t, ew.target); a = addDom(a, ew.actual); }
     }
+    /* 월간 페이지 주차 소계: 누적 실적 = 이 달 1일~그 주 말일, 월간 남은 금액 = 월 목표 - 누적 */
+    var upTo = monthActualUpToDay(pid, y, m, r.e);
+    cum = upTo.subsidy + upTo.life + upTo.nonlife;
+    var mtW = monthTargetDom(pid, y, m);
+    remBase = mtW.subsidy + mtW.life + mtW.nonlife;
   } else if (sc === 'month') {
     t = monthTargetDom(pid, y, m);
     a = monthActualDom(pid, y, m);
+    cum = a.subsidy + a.life + a.nonlife; remBase = t.subsidy + t.life + t.nonlife;
+  } else if (sc === 'yearCum') {
+    /* 연간 페이지 월별 행: 누적 실적 = 1월~해당 월, 연간 남은 금액 = 연간 목표 합계 - 누적 */
+    t = monthTargetDom(pid, y, m);
+    a = monthActualDom(pid, y, m);
+    var yc = yearActualUpToMonth(pid, y, m);
+    cum = yc.subsidy + yc.life + yc.nonlife;
+    var yt = annualTargetDom(pid, y);
+    remBase = yt.subsidy + yt.life + yt.nonlife;
   } else if (sc === 'annual') {
     t = annualTargetDom(pid, y); a = yearActualDom(pid, y);
+    cum = a.subsidy + a.life + a.nonlife; remBase = t.subsidy + t.life + t.nonlife;
   } else if (sc === 'annualAuto') {
     t = yearMonthlyTargetSum(pid, y); a = yearActualDom(pid, y);
+    cum = a.subsidy + a.life + a.nonlife; remBase = t.subsidy + t.life + t.nonlife;
   }
-  return packStats(t, a);
+  var st = packStats(t, a);
+  st.cum = cum;
+  st.remain = remBase - cum;
+  st.remainHas = remBase > 0;
+  return st;
 }
 function periodText(sc) {
   var y = ui.year, m = ui.month, d = ui.day;
@@ -1763,16 +1855,24 @@ function actInputTD(k, f, r, c, v) {
   return '<td class="cell inp actual-in"><input class="cell-input num actual" type="text" inputmode="numeric" autocomplete="off" data-k="' + esc(k) + '" data-f="actual.' + f + '" data-r="' + r + '" data-c="' + c + '" value="' + (v ? fmt(v) : '') + '" placeholder="0" aria-label="' + DOMAIN_KO[f] + ' 실제일한금액"></td>';
 }
 var SUB4_HTML = '<th class="d-subsidy">지원금</th><th class="d-life">생명보험</th><th class="d-nonlife">손해보험</th><th class="d-total">합계</th>';
-var METRIC_HEAD_HTML = '<thead><tr class="grp-row"><th rowspan="2" class="sticky-col col-month">월</th><th rowspan="2" class="col-memo">월별 목표 · 핵심 계획 메모</th>' +
-  '<th colspan="4" class="grp tg">목표금액</th><th colspan="4" class="grp ac">실제일한금액 <small>일간 자동 합산</small></th>' +
-  '<th colspan="4" class="grp df">차액 (+/-)</th><th colspan="4" class="grp rt">달성률 · 부족/초과</th></tr>' +
-  '<tr class="sub-row">' + SUB4_HTML + SUB4_HTML + SUB4_HTML + SUB4_HTML + '</tr></thead>';
-var SHEET_COLS_18 = '<colgroup><col style="width:76px"><col style="width:300px">' +
+function metricHeadHTML(remainLabel) {
+  var rem = remainLabel || '연간 남은 금액';
+  return '<thead><tr class="grp-row"><th rowspan="2" class="sticky-col col-month">월</th><th rowspan="2" class="col-memo">월별 목표 · 핵심 계획 메모</th>' +
+    '<th colspan="4" class="grp tg">목표금액</th><th colspan="4" class="grp ac">실제일한금액 <small>일간 자동 합산</small></th>' +
+    '<th colspan="4" class="grp df">차액 (+/-)</th><th colspan="4" class="grp rt">달성률 · 부족/초과</th>' +
+    '<th colspan="2" class="grp cum">누적 실적 · 남은 금액</th></tr>' +
+    '<tr class="sub-row">' + SUB4_HTML + SUB4_HTML + SUB4_HTML + SUB4_HTML +
+    '<th class="d-cum">누적 실적(합계)</th><th class="d-rem">' + rem + '</th></tr></thead>';
+}
+var METRIC_HEAD_HTML = metricHeadHTML('연간 남은 금액');
+var SHEET_COLS_20 = '<colgroup><col style="width:76px"><col style="width:300px">' +
   '<col style="width:116px"><col style="width:116px"><col style="width:116px"><col style="width:128px">' +
   '<col style="width:116px"><col style="width:116px"><col style="width:116px"><col style="width:128px">' +
   '<col style="width:118px"><col style="width:118px"><col style="width:118px"><col style="width:130px">' +
   '<col style="width:104px"><col style="width:104px"><col style="width:104px"><col style="width:104px">' +
+  '<col style="width:132px"><col style="width:132px">' +
   '</colgroup>';
+var SHEET_W_20 = 2490;
 
 /* ═══════════════════════════════════════════
    Page dispatcher
@@ -1786,10 +1886,10 @@ function renderPage() {
   var pid = getViewPersonId();
   if (!pid) { el.innerHTML = '<div class="card empty">등록된 영업자가 없습니다. <b>⚙ 설정 · 관리 → 영업자 관리</b>에서 영업자를 추가해 주세요.</div>'; return; }
   if (ui.tab === 'exec') el.innerHTML = execHTML();
-  else if (ui.tab === 'annual') el.innerHTML = annualHTML(pid);
-  else if (ui.tab === 'month') el.innerHTML = monthPageHTML(pid);
-  else if (ui.tab === 'day') el.innerHTML = dayPageHTML(pid);
-  else el.innerHTML = calendarHTML(pid);
+  else if (ui.tab === 'annual') el.innerHTML = GUIDE_HTML + annualHTML(pid);
+  else if (ui.tab === 'month') el.innerHTML = GUIDE_HTML + monthPageHTML(pid);
+  else if (ui.tab === 'day') el.innerHTML = GUIDE_HTML + dayPageHTML(pid);
+  else el.innerHTML = GUIDE_HTML + calendarHTML(pid);
   if (ui.tab !== 'exec') updateSheetOutputs();
   updateCloudPill();
   var savedEl = document.getElementById('saveState'); if (savedEl && !savedEl.textContent) savedEl.textContent = '자동 저장';
@@ -1868,6 +1968,23 @@ function teamRowHTML(s, n) {
 /* ═══════════════════════════════════════════
    📅 연간 페이지
    ═══════════════════════════════════════════ */
+function annualAvgHTML(pid, y) {
+  var t = annualTargetDom(pid, y);
+  var total = num(t.subsidy) + num(t.life) + num(t.nonlife);
+  function badge(label, val, sub, cls) {
+    return '<span class="avg-badge' + (cls ? ' ' + cls : '') + '"><small>' + label + '</small><b>' + (val ? fmtWon(Math.round(val)) : '—') + '</b><em>' + sub + '</em></span>';
+  }
+  var h = '<span class="avg-title">📊 참고 지표</span>' +
+    badge('월평균 목표', total ? total / 12 : 0, '연간÷12', '') +
+    badge('주평균 목표', total ? total / 52 : 0, '연간÷52', '');
+  if (total > 0) {
+    DOMAINS.forEach(function (f) {
+      var v = num(t[f]);
+      h += badge(DOMAIN_KO[f] + ' 월평균', v ? v / 12 : 0, '주 ' + (v ? fmt(Math.round(v / 52)) + '원' : '—'), 'dom-' + f);
+    });
+  }
+  return h;
+}
 function annualHTML(pid) {
   var person = state.people.find(function (p) { return p.id === pid; });
   var y = ui.year;
@@ -1878,6 +1995,7 @@ function annualHTML(pid) {
       '<p class="page-sub">1~12월 월별로 지원금 · 생명보험 · 손해보험 목표금액을 입력하세요. 비수기·성수기에 맞춰 달라도 됩니다. 실제일한금액은 <b>📝 일간</b> 입력에서 자동 합산되고, 연간 목표는 월별 목표 합산(기본) 또는 직접 입력으로 선택할 수 있습니다.</p></div>' +
     '</div>' +
     '<div id="pageSummary" class="dcards">' + summaryCards(statsFor(pid, 'annual', y)) + '</div>' +
+    '<div id="annualAvgBar" class="avg-bar">' + annualAvgHTML(pid, y) + '</div>' +
     '<div class="card sheet-card">' +
       '<div class="sheet-top">' +
         '<div class="sheet-title"><span class="sheet-badge">시트 1</span><div><h3>1~12월 월별 목표 · 실적</h3><p>셀을 클릭해 입력하고 <b>Tab</b> / <b>Enter</b> / <b>↑↓</b> 로 엑셀처럼 이동하세요. 포커스 시 전체 선택되고 천 단위 콤마는 자동 표시됩니다.</p></div></div>' +
@@ -1890,7 +2008,7 @@ function annualHTML(pid) {
         '<input id="annualMemo" class="cell-input memo-long" type="text" autocomplete="off" data-k="' + esc(kAnnual(pid, y)) + '" data-f="memo" value="' + esc(getField(kAnnual(pid, y), 'memo')) + '" placeholder="예) 올해 영업 전략, 중점 지역, 목표 거래처…">' +
       '</div>' +
       '<div class="sheet-scroll">' + monthlyTableHTML(pid, y) + '</div>' +
-      '<p class="sheet-note">📌 <b>월 이름(1월~12월)</b>을 누르면 해당 월의 월간 페이지로 이동합니다. <b>실제일한금액 = 일간 입력 자동 합산</b> · <b>차액 = 실제 - 목표</b> · <b>비율 = 차액 ÷ 목표</b></p>' +
+      '<p class="sheet-note">📌 <b>월 이름(1월~12월)</b>을 누르면 해당 월의 월간 페이지로 이동합니다. <b>실제일한금액 = 일간 입력 자동 합산</b> · <b>차액 = 실제 - 목표</b> · <b>비율 = 차액 ÷ 목표</b> · <b>누적 실적(합계) = 1월~해당 월 누적</b> · <b>연간 남은 금액 = 연간 목표 합계 - 누적 실적</b></p>' +
     '</div>';
 }
 function monthlyTableHTML(pid, y) {
@@ -1904,7 +2022,7 @@ function monthlyTableHTML(pid, y) {
     body += annualAutoRowHTML(pid, y, '연간');
   }
   body += '</tbody>';
-  return '<table class="sheet" style="width:2230px">' + SHEET_COLS_18 + METRIC_HEAD_HTML + body + '</table>';
+  return '<table class="sheet" style="width:' + SHEET_W_20 + 'px">' + SHEET_COLS_20 + metricHeadHTML('연간 남은 금액') + body + '</table>';
 }
 function monthRowHTML(pid, y, m) {
   var k = kMonth(pid, y, m), e = getEntry(k);
@@ -1916,6 +2034,8 @@ function monthRowHTML(pid, y, m) {
     out4('actual', 'month', { m: m }) +
     out4('diff', 'month', { m: m }) +
     out4('rate', 'month', { m: m }) +
+    outTD('cum', 'yearCum', { m: m, cls: 'cum' }) +
+    outTD('remain', 'yearCum', { m: m, cls: 'rem' }) +
   '</tr>';
 }
 function annualAutoRowHTML(pid, y, label) {
@@ -1930,6 +2050,8 @@ function annualAutoRowHTML(pid, y, label) {
     out4('actual', 'annualAuto', {}) +
     out4('diff', 'annualAuto', {}) +
     out4('rate', 'annualAuto', {}) +
+    outTD('cum', 'annualAuto', { cls: 'cum' }) +
+    outTD('remain', 'annualAuto', { cls: 'rem' }) +
   '</tr>';
 }
 function annualManualRowHTML(pid, y) {
@@ -1942,6 +2064,8 @@ function annualManualRowHTML(pid, y) {
     out4('actual', 'annual', {}) +
     out4('diff', 'annual', {}) +
     out4('rate', 'annual', {}) +
+    outTD('cum', 'annual', { cls: 'cum' }) +
+    outTD('remain', 'annual', { cls: 'rem' }) +
   '</tr>';
 }
 
@@ -1966,7 +2090,7 @@ function monthPageHTML(pid) {
   return '' +
     '<div class="page-head">' +
       '<div><span class="eyebrow">월간 계획</span><h2>' + esc(person ? person.name : '') + ' 님의 ' + y + '년 ' + m + '월 월간 계획</h2>' +
-      '<p class="page-sub">월간 목표 vs 실제일한금액(일간 합산 자동 반영) 상세와 주차별 소계입니다. 주차 또는 날짜를 누르면 해당 일간 페이지로 이동합니다.</p></div>' +
+      '<p class="page-sub">월간 목표 vs 실제일한금액(일간 합산 자동 반영) 상세와 <b>월~일 실제 달력 주차</b>별 소계입니다. 주차 또는 날짜를 누르면 해당 일간 페이지로 이동합니다.</p></div>' +
       '<div class="cal-nav">' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="prev-month">‹ 이전 달</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="goto-today">오늘</button>' +
@@ -1986,7 +2110,7 @@ function monthPageHTML(pid) {
         '<textarea id="monthMemo" rows="3" data-k="' + esc(km) + '" data-f="memo" placeholder="예) 이달 집중 영업 지역, 미팅 일정, 제휴 계획, 비수기 대응 전략…">' + esc(me.memo || '') + '</textarea></div>' +
     '</div>' +
     '<div class="card sheet-card">' +
-      '<div class="sheet-top"><div class="sheet-title"><span class="sheet-badge b2">주차별 소계</span><div><h3>' + m + '월 주차별 소계 (1~' + nw + '주차)</h3><p>일간 날짜 기준으로 자동 집계됩니다. 주차를 누르면 그 주의 첫 날 일간 페이지로 이동합니다.</p></div></div></div>' +
+      '<div class="sheet-top"><div class="sheet-title"><span class="sheet-badge b2">주차별 소계</span><div><h3>' + m + '월 주차별 소계 (월~일 실제 달력 주차 · ' + nw + '주)</h3><p>월요일~일요일 실제 달력 주차로 일간 날짜를 자동 집계합니다. <b>누적 실적</b>은 이 달 1일~그 주 말일, <b>월간 남은 금액</b>은 월간 목표 합계 - 누적 실적입니다. 주차를 누르면 그 주의 첫 날 일간 페이지로 이동합니다.</p></div></div></div>' +
       '<div class="sheet-scroll">' + weeklySummaryTableHTML(pid, y, m) + '</div>' +
     '</div>' +
     '<div class="card card-pad">' +
@@ -1995,28 +2119,34 @@ function monthPageHTML(pid) {
     '</div>';
 }
 function weeklySummaryTableHTML(pid, y, m) {
-  var nw = weekCount(y, m);
-  var head = '<thead><tr class="grp-row"><th rowspan="2" class="sticky-col col-month">주차</th><th rowspan="2" class="col-memo">주간 업무 일정 (달력 연동)</th>' +
+  var weeks = monthWeeks(y, m);
+  var head = '<thead><tr class="grp-row"><th rowspan="2" class="sticky-col col-month">주차</th><th rowspan="2" class="col-memo">주간 기간 · 업무 일정 (달력 연동)</th>' +
     '<th colspan="4" class="grp tg">주간 목표 <small>일간 목표 합산</small></th><th colspan="4" class="grp ac">실제일한금액 <small>일간 자동 집계</small></th>' +
-    '<th colspan="4" class="grp df">차액 (+/-)</th><th colspan="4" class="grp rt">달성률 · 부족/초과</th></tr>' +
-    '<tr class="sub-row">' + SUB4_HTML + SUB4_HTML + SUB4_HTML + SUB4_HTML + '</tr></thead>';
+    '<th colspan="4" class="grp df">차액 (+/-)</th><th colspan="4" class="grp rt">달성률 · 부족/초과</th>' +
+    '<th colspan="2" class="grp cum">누적 실적 · 남은 금액</th></tr>' +
+    '<tr class="sub-row">' + SUB4_HTML + SUB4_HTML + SUB4_HTML + SUB4_HTML +
+    '<th class="d-cum">누적 실적(합계)</th><th class="d-rem">월간 남은 금액</th></tr></thead>';
   var body = '<tbody>';
-  for (var w = 1; w <= nw; w++) {
-    var r = weekRange(y, m, w);
+  for (var wi = 0; wi < weeks.length; wi++) {
+    var r = weeks[wi];
     var schedText = schedRangeSummary(pid, y, m, r.s, r.e);
+    var wtitle = r.w + '주차 (' + r.label + (r.spanNote ? ' · ' + r.spanNote : '') + ')';
     body += '<tr class="m-row wk-row">' +
-      '<th class="sticky-col col-month row-head"><button type="button" class="month-link" data-action="goto-day" data-day="' + r.s + '" title="' + w + '주차 첫날(' + m + '월 ' + r.s + '일) 일간 페이지로 이동">' + w + '주차</button></th>' +
-      '<td class="cell wk-sched" title="' + esc(schedText) + '">' + (schedText ? esc(schedText) : '<span class="muted-dash">일정 없음 · ' + r.label + '</span>') + '</td>' +
-      targetOuts('week', { m: m, w: w }) +
-      out4('actual', 'week', { m: m, w: w }) +
-      out4('diff', 'week', { m: m, w: w }) +
-      out4('rate', 'week', { m: m, w: w }) +
+      '<th class="sticky-col col-month row-head"><button type="button" class="month-link" data-action="goto-day" data-day="' + r.s + '" title="' + esc(wtitle + ' · ' + m + '월 ' + r.s + '일 일간 페이지로 이동') + '">' + r.w + '주차</button><small class="wk-range">' + r.label + '</small></th>' +
+      '<td class="cell wk-sched" title="' + esc(wtitle + (schedText ? ' · ' + schedText : '')) + '">' + (schedText ? esc(schedText) : '<span class="muted-dash">일정 없음' + (r.spanNote ? ' · ' + r.spanNote : '') + '</span>') + '</td>' +
+      targetOuts('week', { m: m, w: r.w }) +
+      out4('actual', 'week', { m: m, w: r.w }) +
+      out4('diff', 'week', { m: m, w: r.w }) +
+      out4('rate', 'week', { m: m, w: r.w }) +
+      outTD('cum', 'week', { m: m, w: r.w, cls: 'cum' }) +
+      outTD('remain', 'week', { m: m, w: r.w, cls: 'rem' }) +
     '</tr>';
   }
   body += '<tr class="total-row"><th class="sticky-col col-month row-head">월 합계</th><td class="annual-note">' + m + '월 월간 목표(월간 페이지에서 입력) · 실제일한금액 = 일간 자동 합산</td>' +
-    targetOuts('month', { m: m }) + out4('actual', 'month', { m: m }) + out4('diff', 'month', { m: m }) + out4('rate', 'month', { m: m }) + '</tr>';
+    targetOuts('month', { m: m }) + out4('actual', 'month', { m: m }) + out4('diff', 'month', { m: m }) + out4('rate', 'month', { m: m }) +
+    outTD('cum', 'month', { m: m, cls: 'cum' }) + outTD('remain', 'month', { m: m, cls: 'rem' }) + '</tr>';
   body += '</tbody>';
-  return '<table class="sheet" style="width:2230px">' + SHEET_COLS_18 + head + body + '</table>';
+  return '<table class="sheet" style="width:' + SHEET_W_20 + 'px">' + SHEET_COLS_20 + head + body + '</table>';
 }
 function schedRangeSummary(pid, y, m, sDay, eDay) {
   var out = [];
@@ -2051,10 +2181,10 @@ function dayPageHTML(pid) {
     '<div id="dayFocusBar">' + dayFocusHTML(pid, y, m, d) + '</div>' +
     '<div class="card sheet-card">' +
       '<div class="sheet-top">' +
-        '<div class="sheet-title"><span class="sheet-badge">시트 1</span><div><h3>' + m + '월 1일 ~ ' + daysInMonth(y, m) + '일 일간 실적 (주차별 소계 포함)</h3><p>셀을 클릭해 입력하고 <b>Tab</b> / <b>Enter</b> / <b>↑↓</b> 로 엑셀처럼 이동하세요. <b>📌</b> 버튼을 누르면 그날의 업무 일정·실적 입력 모달이 열립니다.</p></div></div>' +
+        '<div class="sheet-title"><span class="sheet-badge">시트 1</span><div><h3>' + m + '월 1일 ~ ' + daysInMonth(y, m) + '일 일간 실적 (월~일 달력 주차별 소계 포함)</h3><p>셀을 클릭해 입력하고 <b>Tab</b> / <b>Enter</b> / <b>↑↓</b> 로 엑셀처럼 이동하세요. <b>📌</b> 버튼을 누르면 그날의 업무 일정·실적 입력 모달이 열립니다. 주차는 <b>월요일~일요일</b> 실제 달력 주차 기준입니다.</p></div></div>' +
       '</div>' +
       '<div class="sheet-scroll">' + dailyTableHTML(pid, y, m) + '</div>' +
-      '<p class="sheet-note">📌 <b>실제일한금액(연녹색 칸)</b>을 입력하면 → 같은 주 <b>주차별 소계</b> → <b>월 합계</b> → <b>📆 월간</b> → <b>📅 연간</b> → <b>👑 대표님 종합</b>에 즉시 자동 반영됩니다.</p>' +
+      '<p class="sheet-note">📌 <b>연한 노란색 칸</b>에 입력하면 → 같은 주 <b>주차별 소계(월~일)</b> → <b>월 합계</b> → <b>📆 월간</b> → <b>📅 연간</b> → <b>👑 대표님 종합</b>에 즉시 자동 반영됩니다.</p>' +
     '</div>';
 }
 function dayFocusHTML(pid, y, m, d) {
@@ -2074,7 +2204,8 @@ function dayFocusHTML(pid, y, m, d) {
   '</div>';
 }
 function dailyTableHTML(pid, y, m) {
-  var nm = daysInMonth(y, m), nw = weekCount(y, m);
+  var nm = daysInMonth(y, m);
+  var weeks = monthWeeks(y, m);
   var cg = '<colgroup><col style="width:76px"><col style="width:58px"><col style="width:300px">' +
     '<col style="width:108px"><col style="width:108px"><col style="width:108px"><col style="width:120px">' +
     '<col style="width:112px"><col style="width:112px"><col style="width:112px"><col style="width:124px">' +
@@ -2086,8 +2217,8 @@ function dailyTableHTML(pid, y, m) {
     '<th colspan="4" class="grp df">차액 (+/-)</th><th colspan="4" class="grp rt">달성률 · 부족/초과</th></tr>' +
     '<tr class="sub-row">' + SUB4_HTML + SUB4_HTML + SUB4_HTML + SUB4_HTML + '</tr></thead>';
   var body = '<tbody>';
-  for (var w = 1; w <= nw; w++) {
-    var r = weekRange(y, m, w);
+  for (var wi = 0; wi < weeks.length; wi++) {
+    var r = weeks[wi];
     for (var d = r.s; d <= r.e; d++) {
       var k = kDay(pid, y, m, d), e = getEntry(k);
       var sc = schedulesOn(pid, y, m, d).length;
@@ -2104,12 +2235,12 @@ function dailyTableHTML(pid, y, m) {
       '</tr>';
     }
     body += '<tr class="subtotal-row">' +
-      '<th class="sticky-col col-month row-head">' + w + '주차</th>' +
-      '<td colspan="2" class="subtotal-label"><b>' + m + '/' + pad2(r.s) + ' ~ ' + m + '/' + pad2(r.e) + ' 소계</b><button type="button" class="link-btn" data-action="goto-day" data-day="' + r.s + '">일간 보기 →</button></td>' +
-      targetOuts('week', { m: m, w: w }) +
-      out4('actual', 'week', { m: m, w: w }) +
-      out4('diff', 'week', { m: m, w: w }) +
-      out4('rate', 'week', { m: m, w: w }) +
+      '<th class="sticky-col col-month row-head">' + r.w + '주차<small class="wk-range">' + r.label + '</small></th>' +
+      '<td colspan="2" class="subtotal-label"><b>' + r.label + ' 소계</b>' + (r.spanNote ? ' <span class="muted">(' + r.spanNote + ')</span>' : '') + '<button type="button" class="link-btn" data-action="goto-day" data-day="' + r.s + '">일간 보기 →</button></td>' +
+      targetOuts('week', { m: m, w: r.w }) +
+      out4('actual', 'week', { m: m, w: r.w }) +
+      out4('diff', 'week', { m: m, w: r.w }) +
+      out4('rate', 'week', { m: m, w: r.w }) +
     '</tr>';
   }
   var km = kMonth(pid, y, m), me = getEntry(km);
@@ -2218,6 +2349,16 @@ function paintOutCell(el, s) {
     if (s.rate[f] === null || s.rate[f] === undefined) el.innerHTML = blank ? '' : '<span class="rt-empty">—</span>';
     else el.innerHTML = '<b class="rt-val">' + pctText(s.rate[f]) + '</b><small class="rt-ratio ' + s.cls[f] + '">' + ratioText(s.ratio[f]) + '</small>';
   }
+  else if (kind === 'cum') {
+    el.textContent = s.cum ? fmtWon(s.cum) : '';
+    el.title = s.cum ? ('누적 실적(합계) ' + fmtWon(s.cum)) : '';
+  }
+  else if (kind === 'remain') {
+    if (!s.remainHas) { el.textContent = ''; el.title = ''; }
+    else if (s.remain > 0) { el.textContent = fmtWon(s.remain); el.title = '남은 금액 ' + fmtWon(s.remain); }
+    else if (s.remain === 0) { el.textContent = '달성'; el.classList.add('pos'); el.title = '목표 달성!'; }
+    else { el.textContent = '초과 ' + fmtWon(-s.remain); el.classList.add('pos'); el.title = '목표보다 ' + fmtWon(-s.remain) + ' 초과 달성'; }
+  }
 }
 function updateSheetOutputs() {
   if (!session) return;
@@ -2244,6 +2385,8 @@ function refreshSummaryArea(pid, y) {
     if (ui.tab === 'annual') ps.innerHTML = summaryCards(statsFor(pid, 'annual', y));
     else if (ui.tab === 'month' || ui.tab === 'day') ps.innerHTML = summaryCards(statsFor(pid, 'month', y, ui.month));
   }
+  var ab = document.getElementById('annualAvgBar');
+  if (ab && ui.tab === 'annual') ab.innerHTML = annualAvgHTML(pid, y);
   var df = document.getElementById('dayFocusBar');
   if (df && ui.tab === 'day') df.innerHTML = dayFocusHTML(pid, y, ui.month, ui.day);
 }
@@ -2872,38 +3015,49 @@ function xlsMetricCells(s) {
   ['subsidy', 'life', 'nonlife', 'total'].forEach(function (f) { cells.push({ v: s.rate[f] === null ? '—' : pctText(s.rate[f]) + ' (' + ratioText(s.ratio[f]) + ')', k: 'r' }); });
   return cells;
 }
-function xlsHeadRow2() {
+function xlsHeadRow2(includeCum, remLabel) {
   var a = []; var b = ['지원금', '생명보험', '손해보험', '합계'];
   for (var i = 0; i < 4; i++) a = a.concat(b);
-  return xr([{ v: '', k: 'h' }, { v: '', k: 'h' }].concat(a.map(function (x) { return { v: x, k: 'h' }; })));
+  var cells = [{ v: '', k: 'h' }, { v: '', k: 'h' }].concat(a.map(function (x) { return { v: x, k: 'h' }; }));
+  if (includeCum) cells.push({ v: '누적 실적(합계)', k: 'h' }, { v: remLabel || '남은 금액', k: 'h' });
+  return xr(cells);
+}
+function xlsCumCells(s) {
+  var rem = '';
+  if (s.remainHas) rem = s.remain > 0 ? fmt(s.remain) : (s.remain === 0 ? '달성' : '초과 ' + fmt(-s.remain));
+  return [{ v: s.cum ? fmt(s.cum) : '', k: 'r' }, { v: rem, k: 'r' }];
 }
 function xlsMonthlySheet(pid, y) {
   var rows = '';
-  rows += xr([{ v: personName(pid) + ' 님 ' + y + '년 월별 계획', k: 'g', cs: 18 }]);
-  rows += xr([{ v: '월', k: 'h' }, { v: '월별 목표 · 핵심 계획 메모', k: 'h' }, { v: '목표금액', k: 'g', cs: 4 }, { v: '실제일한금액', k: 'g', cs: 4 }, { v: '차액 (+/-)', k: 'g', cs: 4 }, { v: '달성률 · 부족/초과', k: 'g', cs: 4 }]);
-  rows += xlsHeadRow2();
+  rows += xr([{ v: personName(pid) + ' 님 ' + y + '년 월별 계획', k: 'g', cs: 20 }]);
+  rows += xr([{ v: '월', k: 'h' }, { v: '월별 목표 · 핵심 계획 메모', k: 'h' }, { v: '목표금액', k: 'g', cs: 4 }, { v: '실제일한금액', k: 'g', cs: 4 }, { v: '차액 (+/-)', k: 'g', cs: 4 }, { v: '달성률 · 부족/초과', k: 'g', cs: 4 }, { v: '누적 실적 · 남은 금액', k: 'g', cs: 2 }]);
+  rows += xlsHeadRow2(true, '연간 남은 금액');
   for (var m = 1; m <= 12; m++) {
-    var s = statsFor(pid, 'month', y, m);
-    rows += xr([{ v: m + '월', k: 'h' }, { v: getField(kMonth(pid, y, m), 'memo') || '' }].concat(xlsMetricCells(s)));
+    var s = statsFor(pid, 'yearCum', y, m);
+    rows += xr([{ v: m + '월', k: 'h' }, { v: getField(kMonth(pid, y, m), 'memo') || '' }].concat(xlsMetricCells(s), xlsCumCells(s)));
   }
-  rows += xr([{ v: '연간 합계', k: 't' }, { v: '연간 실제 = 일간 실적 자동 합산' }].concat(xlsMetricCells(statsFor(pid, 'annual', y))));
+  var sa = statsFor(pid, 'annual', y);
+  rows += xr([{ v: '연간 합계', k: 't' }, { v: '연간 실제 = 일간 실적 자동 합산' }].concat(xlsMetricCells(sa), xlsCumCells(sa)));
   if (annualMode(pid, y) === 'manual') {
-    rows += xr([{ v: '월별 합산(참고)', k: 's' }, { v: '1~12월 목표 합산액' }].concat(xlsMetricCells(statsFor(pid, 'annualAuto', y))));
+    var sr = statsFor(pid, 'annualAuto', y);
+    rows += xr([{ v: '월별 합산(참고)', k: 's' }, { v: '1~12월 목표 합산액' }].concat(xlsMetricCells(sr), xlsCumCells(sr)));
   }
   return rows;
 }
 function xlsWeeklySheet(pid, y) {
   var rows = '';
-  rows += xr([{ v: personName(pid) + ' 님 ' + y + '년 주차별 소계 (일간 자동 집계)', k: 'g', cs: 18 }]);
-  rows += xr([{ v: '주차', k: 'h' }, { v: '기간', k: 'h' }, { v: '목표금액', k: 'g', cs: 4 }, { v: '실제일한금액', k: 'g', cs: 4 }, { v: '차액 (+/-)', k: 'g', cs: 4 }, { v: '달성률 · 부족/초과', k: 'g', cs: 4 }]);
-  rows += xlsHeadRow2();
+  rows += xr([{ v: personName(pid) + ' 님 ' + y + '년 주차별 소계 (월~일 달력 주차 · 일간 자동 집계)', k: 'g', cs: 20 }]);
+  rows += xr([{ v: '주차', k: 'h' }, { v: '기간 (월~일)', k: 'h' }, { v: '목표금액', k: 'g', cs: 4 }, { v: '실제일한금액', k: 'g', cs: 4 }, { v: '차액 (+/-)', k: 'g', cs: 4 }, { v: '달성률 · 부족/초과', k: 'g', cs: 4 }, { v: '누적 실적 · 남은 금액', k: 'g', cs: 2 }]);
+  rows += xlsHeadRow2(true, '월간 남은 금액');
   for (var m = 1; m <= 12; m++) {
     var nw = weekCount(y, m);
     for (var w = 1; w <= nw; w++) {
       var r = weekRange(y, m, w);
-      rows += xr([{ v: m + '월 ' + w + '주차', k: 'h' }, { v: r.label }].concat(xlsMetricCells(statsFor(pid, 'week', y, m, 0, w))));
+      var sw = statsFor(pid, 'week', y, m, 0, w);
+      rows += xr([{ v: m + '월 ' + w + '주차', k: 'h' }, { v: r.label + (r.spanNote ? ' (' + r.spanNote + ')' : '') }].concat(xlsMetricCells(sw), xlsCumCells(sw)));
     }
-    rows += xr([{ v: m + '월 합계', k: 't' }, { v: '월간 목표 · 일간 실제 합산' }].concat(xlsMetricCells(statsFor(pid, 'month', y, m))));
+    var sm = statsFor(pid, 'month', y, m);
+    rows += xr([{ v: m + '월 합계', k: 't' }, { v: '월간 목표 · 일간 실제 합산' }].concat(xlsMetricCells(sm), xlsCumCells(sm)));
   }
   return rows;
 }
