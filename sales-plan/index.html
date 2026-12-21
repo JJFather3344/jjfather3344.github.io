@@ -24,6 +24,7 @@ window.addEventListener('unhandledrejection', function (e) { window.__errors.pus
   --radius:16px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -12px rgba(16,24,40,.14);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:radial-gradient(1100px 480px at 50% -220px,#e4eaff 0%,transparent 70%),var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45;font-feature-settings:"tnum";min-height:100vh}
@@ -1011,8 +1012,19 @@ function annualModeKey(pid, y) { return pid + '|' + y; }
 function annualMode(pid, y) { return (state.annualModes && state.annualModes[annualModeKey(pid, y)] === 'manual') ? 'manual' : 'auto'; }
 function setAnnualMode(pid, y, mode) {
   if (!pid || !y) return;
-  if (mode === 'manual') state.annualModes[annualModeKey(pid, y)] = 'manual';
-  else delete state.annualModes[annualModeKey(pid, y)];
+  if (mode === 'manual') {
+    state.annualModes[annualModeKey(pid, y)] = 'manual';
+    var ka = kAnnual(pid, y);
+    var cur = getEntry(ka);
+    if (!cur.target.subsidy && !cur.target.life && !cur.target.nonlife) {
+      var sum = yearMonthlyTargetSum(pid, y);
+      if (sum.subsidy || sum.life || sum.nonlife) {
+        var e = state.entries[ka] || emptyEntry();
+        state.entries[ka] = { target: domOf(sum), actual: domOf(e.actual), memo: e.memo || '', updatedAt: new Date().toISOString() };
+        schedulePush(ka);
+      }
+    }
+  } else delete state.annualModes[annualModeKey(pid, y)];
   saveLocal(); flashSaved();
   if (cloud.connected) { dirtySettings = true; scheduleFlush(500); }
 }
@@ -2271,7 +2283,7 @@ function dayModalHTML(pid, y, m, d) {
         '<div id="dmSchedList" class="sched-list"></div>' +
         '<div id="dmSchedForm" class="sched-form" hidden>' +
           '<div class="grid2">' +
-            '<div class="field"><label for="sfTime">시간</label><input id="sfTime" type="time" step="300"></div>' +
+            '<div class="field"><label for="sfTime">시간 (예: 09:30)</label><input id="sfTime" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="09:30"></div>' +
             '<div class="field"><label for="sfType">유형</label><select id="sfType">' + WORK_TYPES.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('') + '</select></div>' +
           '</div>' +
           '<div class="field"><label for="sfTitle">일정 제목</label><input id="sfTitle" type="text" maxlength="60" placeholder="예) OO세무법인 미팅"></div>' +
@@ -2333,11 +2345,18 @@ function hideSchedForm() {
   var form = document.getElementById('dmSchedForm'); if (form) form.hidden = true;
   if (modalDay) modalDay.editingId = null;
 }
+function normTime(v) {
+  var s = String(v || '').trim().replace(/[^0-9:]/g, '');
+  if (!s) return '';
+  if (/^\d{1,2}:\d{1,2}$/.test(s)) { var p = s.split(':'); return pad2(parseInt(p[0], 10)) + ':' + pad2(Math.min(59, parseInt(p[1], 10) || 0)); }
+  if (/^\d{3,4}$/.test(s)) { s = s.padStart(4, '0'); return s.slice(0, 2) + ':' + s.slice(2); }
+  if (/^\d{1,2}$/.test(s)) return pad2(parseInt(s, 10)) + ':00';
+  return '';
+}
 function saveSchedFromForm() {
   if (!modalDay) return;
-  var time = val('sfTime'), type = val('sfType') || '기타', title = val('sfTitle'), memo = val('sfMemo');
+  var time = normTime(val('sfTime')), type = val('sfType') || '기타', title = val('sfTitle'), memo = val('sfMemo');
   if (!title) { var er = document.getElementById('sfErr'); if (er) er.textContent = '일정 제목을 입력해 주세요.'; return; }
-  if (time && time.length > 5) time = time.slice(0, 5);
   var date = dateStr(modalDay.y, modalDay.m, modalDay.d);
   var editingId = modalDay.editingId;
   if (editingId) {
